@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+PyMuPDF
+pdf2image
+pytesseract
+openai
+Pillow
+streamlit
+
+
+
+

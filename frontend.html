@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial PDF Assistant</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h1 { text-align: center; }
+        label { display: block; margin-top: 20px; }
+        input[type="file"] { margin-top: 10px; }
+        textarea { width: 100%; min-height: 60px; margin-top: 10px; }
+        button { margin-top: 20px; padding: 10px 20px; background: #007bff; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+        button:disabled { background: #aaa; }
+        .answer { background: #e9ffe9; padding: 15px; border-radius: 5px; margin-top: 20px; }
+        .error { color: #b00; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Financial PDF Assistant</h1>
+        <form id="uploadForm">
+            <label for="pdfFile">Upload PDF:</label>
+            <input type="file" id="pdfFile" name="pdfFile" accept="application/pdf" required />
+            <button type="submit">Upload</button>
+            <div id="uploadStatus"></div>
+        </form>
+        <form id="questionForm" style="display:none;">
+            <label for="question">Ask a question about your PDF:</label>
+            <textarea id="question" name="question" required></textarea>
+            <button type="submit">Ask</button>
+        </form>
+        <div class="answer" id="answerBox" style="display:none;"></div>
+        <div class="error" id="errorBox"></div>
+    </div>
+    <script>
+        const uploadForm = document.getElementById('uploadForm');
+        const questionForm = document.getElementById('questionForm');
+        const answerBox = document.getElementById('answerBox');
+        const errorBox = document.getElementById('errorBox');
+        const uploadStatus = document.getElementById('uploadStatus');
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorBox.textContent = '';
+            answerBox.style.display = 'none';
+            uploadStatus.textContent = 'Uploading...';
+            const formData = new FormData();
+            formData.append('file', document.getElementById('pdfFile').files[0]);
+            try {
+                const res = await fetch('/upload_pdf/', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    uploadStatus.textContent = 'PDF uploaded and processed!';
+                    questionForm.style.display = 'block';
+                } else {
+                    uploadStatus.textContent = '';
+                    errorBox.textContent = data.error || 'Upload failed.';
+                }
+            } catch (err) {
+                uploadStatus.textContent = '';
+                errorBox.textContent = 'Upload failed.';
+            }
+        });
+
+        questionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorBox.textContent = '';
+            answerBox.style.display = 'none';
+            const question = document.getElementById('question').value;
+            const formData = new FormData();
+            formData.append('question', question);
+            try {
+                const res = await fetch('/ask/', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    answerBox.textContent = data.answer;
+                    answerBox.style.display = 'block';
+                } else {
+                    errorBox.textContent = data.error || 'Failed to get answer.';
+                }
+            } catch (err) {
+                errorBox.textContent = 'Failed to get answer.';
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+
